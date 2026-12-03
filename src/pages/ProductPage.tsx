@@ -1,0 +1,23 @@
+import { useState } from 'react'
+import { ChevronRight, Heart, Minus, Plus, ShieldCheck, Star, Truck } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import ProductCard from '../components/ProductCard'
+import { formatPrice, products } from '../data/catalog'
+import { useStore } from '../context/StoreContext'
+export default function ProductPage() {
+  const { slug } = useParams(); const product = products.find(p => p.slug === slug); const { addToCart, toggleWishlist, wishlist, showToast } = useStore(); const navigate = useNavigate()
+  const [shade,setShade]=useState(product?.shades[0]); const [size,setSize]=useState(product?.sizes[0]); const [qty,setQty]=useState(1); const [tab,setTab]=useState('Highlights'); const [pin,setPin]=useState('')
+  if (!product) return <div className="empty"><h2>Product not found</h2><Link to="/">Return home</Link></div>
+  return <div className="section-wrap py-8 lg:py-14"><div className="breadcrumbs"><Link to="/">Home</Link><ChevronRight/><Link to={`/${product.category}`}>{product.category}</Link><ChevronRight/>{product.name}</div>
+    <div className="product-detail"><div className="gallery"><div className="thumbs">{product.images.map((x,i)=><img key={i} src={x} alt=""/>)}</div><div className="overflow-hidden"><img className="main-product-image" src={product.image} alt={product.name}/></div></div>
+      <div className="product-info"><p className="eyebrow">{product.brand}</p><h1>{product.name}</h1><div className="mt-3 flex items-center gap-2 text-sm"><span className="rating"><Star/> {product.rating.toFixed(1)}</span><span className="text-[#777070]">{product.reviews} verified reviews</span></div><div className="mt-6 flex items-center gap-3"><b className="text-2xl">{formatPrice(product.price)}</b><s className="text-[#777070]">{formatPrice(product.originalPrice)}</s><span className="text-[#a66b72]">{Math.round((1-product.price/product.originalPrice)*100)}% OFF</span></div><p className="mt-2 text-xs text-[#777070]">Inclusive of all taxes</p><p className="mt-6 leading-7 text-[#625a59]">{product.description}</p>
+        <Option title={`Shade: ${shade}`} values={product.shades} active={shade!} set={setShade}/><Option title={`Size: ${size}`} values={product.sizes} active={size!} set={setSize}/>
+        <div className="mt-7 flex gap-3"><div className="qty"><button onClick={()=>setQty(Math.max(1,qty-1))}><Minus/></button><span>{qty}</span><button onClick={()=>setQty(qty+1)}><Plus/></button></div><button className="btn-dark flex-1" onClick={()=>addToCart(product,qty)}>Add to bag</button><button className="btn-light px-4" onClick={()=>toggleWishlist(product.id)} aria-label="Wishlist"><Heart fill={wishlist.includes(product.id)?'currentColor':'none'}/></button></div>
+        <button className="btn-rose mt-3 w-full" onClick={()=>{addToCart(product,qty);navigate('/checkout')}}>Buy now</button>
+        <div className="pin"><Truck/><input value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="Enter delivery pincode"/><button onClick={()=>showToast(pin.length===6?'Delivery by 3–5 business days':'Enter a valid 6-digit pincode')}>Check</button></div><div className="mt-4 flex items-center gap-2 text-xs text-[#777070]"><ShieldCheck className="size-4"/> Authentic products · Secure checkout · Easy returns</div>
+      </div></div>
+    <div className="tabs">{['Highlights','Ingredients','How to use','Benefits','Specifications','Reviews'].map(x=><button className={tab===x?'active':''} onClick={()=>setTab(x)} key={x}>{x}</button>)}</div><div className="tab-copy"><h3>{tab}</h3><p>{tab==='Ingredients'?'Hyaluronic acid, vitamin E, botanical oils and high-performance colour pigments. See pack for the complete ingredient list.':tab==='How to use'?'Apply to clean skin using fingertips or your preferred beauty tool. Layer to build intensity.':'Thoughtfully formulated for lasting, comfortable wear with a refined finish. Dermatologically tested and suitable for your daily ritual.'}</p></div>
+    <div className="mt-20"><p className="eyebrow">PAIR IT WITH</p><h2 className="section-title">Complete the ritual</h2><div className="product-grid mt-8">{products.filter(p=>p.id!==product.id).slice(0,4).map(p=><ProductCard key={p.id} product={p}/>)}</div></div>
+  </div>
+}
+function Option({title,values,active,set}:{title:string;values:string[];active:string;set:(v:string)=>void}) { return <div className="mt-7"><p className="mb-3 text-sm font-semibold">{title}</p><div className="flex flex-wrap gap-2">{values.map(v=><button onClick={()=>set(v)} className={`option ${active===v?'active':''}`} key={v}>{v}</button>)}</div></div> }

@@ -1,0 +1,10 @@
+{
+  "description": "Shop premium cosmetics, skincare, haircare, and fragrance with product discovery, personalized filters, wishlists, and a seamless demo checkout.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
